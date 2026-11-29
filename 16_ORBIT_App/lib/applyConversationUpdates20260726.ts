@@ -1,6 +1,7 @@
 import "server-only";
 
-import { Redis } from "@upstash/redis";
+import type { Redis } from "@upstash/redis";
+import { getRedisClient, isRedisConfigured } from "./redisClient";
 import {
   createDecision,
   createItem,
@@ -18,10 +19,7 @@ import {
 import type { Decision, StudioItem } from "./types";
 
 function hasRedisEnv(): boolean {
-  return Boolean(
-    (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) ||
-      (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
-  );
+  return isRedisConfigured();
 }
 
 function findByTitle(items: StudioItem[], titles: string[]): StudioItem | undefined {
@@ -128,7 +126,7 @@ export async function applyConversationUpdates20260726(): Promise<{
     };
   }
 
-  const redis = Redis.fromEnv();
+  const redis = getRedisClient();
   if (await redis.get<boolean>(CONVERSATION_UPDATE_2026_07_26)) {
     return {
       applied: false,

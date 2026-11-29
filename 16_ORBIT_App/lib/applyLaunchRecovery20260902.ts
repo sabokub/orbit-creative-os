@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Redis } from "@upstash/redis";
+import { getRedisClient } from "./redisClient";
 import { createItem, listItems, pushActivity, updateItem } from "./studioBrain";
 import type { ItemStatus, StudioItem } from "./types";
 
@@ -150,7 +150,7 @@ async function upsertSprintItem(items: StudioItem[], spec: SprintSpec): Promise<
 }
 
 export async function applyLaunchRecovery20260902() {
-  const redis = Redis.fromEnv();
+  const redis = getRedisClient();
   if (await redis.get<boolean>(MARKER)) {
     return { applied: false, reason: "already_applied" };
   }

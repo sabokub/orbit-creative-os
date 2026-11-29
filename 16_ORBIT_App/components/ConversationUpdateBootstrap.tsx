@@ -17,6 +17,7 @@ const UPDATE_ENDPOINTS = [
   "/api/studio/conversation-updates/2026-08-12",
   "/api/studio/conversation-updates/2026-09-02",
   "/api/studio/conversation-updates/2026-09-02-recovery",
+  "/api/studio/conversation-updates/2026-11-29",
 ] as const;
 
 /**
