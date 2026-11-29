@@ -1,3 +1,4 @@
+import { getRedisClient, isRedisConfigured } from "@/lib/redisClient";
 import "server-only";
 import { Redis } from "@upstash/redis";
 import {
@@ -32,10 +33,7 @@ const ACTIVITY_CAP = 200;
 const NOTIFICATIONS_CAP = 100;
 
 function hasRedisEnv() {
-  return Boolean(
-    (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) ||
-      (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
-  );
+  return isRedisConfigured();
 }
 
 function client(): Redis {
@@ -44,7 +42,7 @@ function client(): Redis {
       "Aucune base connectée. Ajoute une intégration Redis (Upstash) dans Vercel puis relie-la à ce projet, ou lis 16_ORBIT_App/README.md pour le développement local."
     );
   }
-  return Redis.fromEnv();
+  return getRedisClient();
 }
 
 function genId(prefix: string): string {

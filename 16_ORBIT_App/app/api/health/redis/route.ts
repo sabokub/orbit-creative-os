@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import { Redis } from "@upstash/redis";
+import { getRedisClient, isRedisConfigured } from "@/lib/redisClient";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /** Read-only diagnostic; no keys, credentials, hostnames or data are returned. */
 export async function GET() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (!url || !token) {
+  if (!isRedisConfigured()) {
     return NextResponse.json(
       { ok: false, component: "redis", code: "REDIS_CONFIGURATION_MISSING", configured: false },
       { status: 503, headers: { "Cache-Control": "no-store" } }
@@ -16,7 +14,7 @@ export async function GET() {
   }
   try {
     // ping is read-only and does not alter any Studio Brain records.
-    const result = await Redis.fromEnv().ping();
+    const result = await getRedisClient().ping();
     return NextResponse.json(
       { ok: result === "PONG", component: "redis", code: result === "PONG" ? "OK" : "REDIS_UNEXPECTED_RESPONSE", configured: true },
       { status: result === "PONG" ? 200 : 503, headers: { "Cache-Control": "no-store" } }
