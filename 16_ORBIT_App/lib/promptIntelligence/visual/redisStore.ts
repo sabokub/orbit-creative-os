@@ -1,3 +1,4 @@
+import { getRedisClient, isRedisConfigured } from "@/lib/redisClient";
 import "server-only";
 import { Redis } from "@upstash/redis";
 import {
@@ -22,17 +23,14 @@ const LEARNING_INDEX = (projectId: string) => `orbit-hub:project:${projectId}:vi
 const LEARNING_KEY = (id: string) => `orbit-hub:visual-learning:${id}`;
 
 function hasRedisEnv() {
-  return Boolean(
-    (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) ||
-      (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
-  );
+  return isRedisConfigured();
 }
 
 function client(): Redis {
   if (!hasRedisEnv()) {
     throw new Error("No Redis database is connected for Visual Lab persistence.");
   }
-  return Redis.fromEnv();
+  return getRedisClient();
 }
 
 async function addToIndex(redis: Redis, key: string, id: string): Promise<void> {
