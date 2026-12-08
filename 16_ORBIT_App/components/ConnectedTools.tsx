@@ -43,11 +43,11 @@ export default function ConnectedTools() {
   }, []);
 
   return (
-    <section className="command-card p-5" aria-labelledby="tools-title">
+    <section className="glass p-5 sm:p-6" aria-labelledby="tools-title">
       <div className="pilot-section-head">
         <div>
           <p className="command-label">Outils connectés</p>
-          <h2 id="tools-title" className="mt-1 text-xl">Même source de vérité, plusieurs vues</h2>
+          <h2 id="tools-title" className="mt-1 font-display text-2xl">Même source de vérité, plusieurs vues</h2>
         </div>
         <Link href="/integrations" className="command-pill">Sync Center →</Link>
       </div>
@@ -67,7 +67,7 @@ export default function ConnectedTools() {
         {TOOLS.map((tool) => (
           <Link key={tool.href} href={tool.href} className="pilot-tile">
             <CommandIcon name={tool.icon} className="h-4 w-4" strokeWidth={1.5} />
-            <span className="mt-3 block text-sm font-medium">{tool.label}</span>
+            <span className="mt-3 block text-[15px] font-medium">{tool.label}</span>
             <span className="mt-0.5 block text-[11px] leading-snug text-[#66686d]">{tool.note}</span>
           </Link>
         ))}

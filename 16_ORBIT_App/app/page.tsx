@@ -95,7 +95,7 @@ export default function Dashboard() {
             <span className="folio">ORBIT / Direction et exécution</span>
             <h2 className="font-display mt-4 max-w-[720px] text-[clamp(2rem,3vw,2.7rem)] leading-tight">Une priorité. Trois actions. Une preuve.</h2>
             <p className="mt-3 max-w-[650px] text-sm leading-6 text-[#4c4e53]">Validation réelle de 24March : parcours client, offre vendable et preuve de valeur. Le cockpit relie SMART et TAPP à Studio Brain.</p>
-            <span className="mt-6 inline-flex min-h-10 items-center rounded-lg bg-[#15161a] px-4 text-sm font-medium text-white group-hover:bg-[#33353a]">Ouvrir mon plan d&apos;exécution →</span>
+            <span className="command-button mt-6">Ouvrir mon plan d&apos;exécution →</span>
           </Link>
           <article className="glass rounded-xl p-6 sm:p-8">
             <p className="folio">Tableau de pilotage / maintenant</p>

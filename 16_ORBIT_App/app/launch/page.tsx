@@ -84,13 +84,11 @@ export default function PilotBoardPage() {
 
   return (
     <div className="space-y-4 pb-36 lg:pb-8">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <span className="command-label inline-flex items-center gap-1.5">
-            <CommandIcon name="launch" className="h-3.5 w-3.5" /> Tableau de pilotage · 24March Studio
-          </span>
-          <h1 className="mt-2 text-3xl sm:text-4xl">Ce qui compte maintenant</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#4c4e53]">
+          <p className="folio mb-3">Tableau de pilotage · 24March Studio</p>
+          <h1 className="font-display text-[40px] leading-[1.05]">Ce qui compte maintenant</h1>
+          <p className="mt-2 max-w-2xl text-[15px] text-[#4c4e53]">
             Quatre priorités : le lancement, ce qui est fait, ce qui attend réellement une autre tâche, et ce qui viendra après. Chaque case se coche
             et se décoche ; tout est enregistré dans le Studio Brain.
           </p>
@@ -106,12 +104,13 @@ export default function PilotBoardPage() {
         </div>
       )}
 
-      <nav aria-label="Priorités actuelles" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <nav aria-label="Priorités actuelles" className="glass pilot-figures">
         {lanes.map((lane, index) => (
-          <a key={lane.href} href={lane.href} className="pilot-tile">
-            <span className="command-label">0{index + 1} · {lane.label}</span>
-            <span className="mt-2 block text-4xl font-medium tabular-nums">{loaded ? lane.count : "–"}</span>
-            <span className="text-[11px] text-[#66686d]">{lane.note}</span>
+          <a key={lane.href} href={lane.href}>
+            <span className="folio">0{index + 1}</span>
+            <span className="mt-1 block text-xs text-[#66686d] sm:text-sm">{lane.label}</span>
+            <span className="pilot-figure mt-2 block">{loaded ? lane.count : "–"}</span>
+            <span className="sr-only">{lane.note}</span>
           </a>
         ))}
       </nav>
@@ -127,10 +126,10 @@ export default function PilotBoardPage() {
       )}
 
       <section className="grid gap-3 lg:grid-cols-[1.15fr_0.85fr]">
-        <article className="command-card p-5">
+        <article className="glass p-5 sm:p-6">
           <p className="command-label">Progression du lancement</p>
           <div className="mt-3 flex items-end gap-3">
-            <span className="text-6xl font-medium tabular-nums sm:text-7xl">{board.launchProgress.percent}</span>
+            <span className="font-display text-6xl tabular-nums sm:text-7xl">{board.launchProgress.percent}</span>
             <span className="mb-2 text-sm leading-tight text-[#4c4e53]">
               % terminé
               <br />
@@ -138,13 +137,13 @@ export default function PilotBoardPage() {
             </span>
           </div>
           <div className="mt-4 h-2 overflow-hidden rounded-full bg-black/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={board.launchProgress.percent} aria-label="Progression du lancement">
-            <div className="h-full rounded-full bg-[#15161a] transition-[width] duration-500" style={{ width: `${board.launchProgress.percent}%` }} />
+            <div className="h-full rounded-full bg-[#171715] transition-[width] duration-500" style={{ width: `${board.launchProgress.percent}%` }} />
           </div>
           <p className="mt-3 text-xs text-[#66686d]">Pas de date de lancement public tant que le parcours n&apos;est pas validé.</p>
         </article>
-        <article className="command-card p-5">
+        <article className="glass p-5 sm:p-6">
           <p className="command-label">Prochaine action réalisable</p>
-          <h2 className="mt-2 text-2xl">{nextAction?.title || (loaded ? "Aucune action de lancement libre" : "Chargement…")}</h2>
+          <h2 className="mt-2 font-display text-2xl">{nextAction?.title || (loaded ? "Aucune action de lancement libre" : "Chargement…")}</h2>
           <p className="mt-2 text-sm text-[#4c4e53]">
             {nextAction?.description ||
               (loaded ? "Tout ce qui reste attend une dépendance, ou une échéance doit être requalifiée." : "")}
@@ -159,11 +158,11 @@ export default function PilotBoardPage() {
       </section>
 
       {/* 01 — Lancement */}
-      <section id="launch" className="command-card p-4 sm:p-5" aria-labelledby="launch-title">
+      <section id="launch" className="glass p-5 sm:p-6" aria-labelledby="launch-title">
         <div className="pilot-section-head">
           <div>
             <p className="command-label">01 · Lancement</p>
-            <h2 id="launch-title" className="mt-1 text-xl">Tâches critiques pour ouvrir la vente</h2>
+            <h2 id="launch-title" className="mt-1 font-display text-2xl">Tâches critiques pour ouvrir la vente</h2>
           </div>
           <span className="command-pill">{board.launch.ready.length} réalisables · {board.launch.waiting.length} en attente</span>
         </div>
@@ -213,11 +212,11 @@ export default function PilotBoardPage() {
       </section>
 
       {/* 02 — Terminées */}
-      <section id="done" className="command-card p-4 sm:p-5" aria-labelledby="done-title">
+      <section id="done" className="glass p-5 sm:p-6" aria-labelledby="done-title">
         <div className="pilot-section-head">
           <div>
             <p className="command-label">02 · Terminées</p>
-            <h2 id="done-title" className="mt-1 text-xl">Ce qui est coché</h2>
+            <h2 id="done-title" className="mt-1 font-display text-2xl">Ce qui est coché</h2>
           </div>
           <span className="command-pill">{board.counts.done} terminées</span>
         </div>
@@ -245,11 +244,11 @@ export default function PilotBoardPage() {
       </section>
 
       {/* 03 — Dépendances réelles */}
-      <section id="dependencies" className="command-card p-4 sm:p-5" aria-labelledby="deps-title">
+      <section id="dependencies" className="glass p-5 sm:p-6" aria-labelledby="deps-title">
         <div className="pilot-section-head">
           <div>
             <p className="command-label">03 · Dépendances réelles</p>
-            <h2 id="deps-title" className="mt-1 text-xl">Ce qui attend vraiment autre chose</h2>
+            <h2 id="deps-title" className="mt-1 font-display text-2xl">Ce qui attend vraiment autre chose</h2>
           </div>
           <Link href="/dependencies" className="command-pill">Graphe complet →</Link>
         </div>
@@ -299,11 +298,11 @@ export default function PilotBoardPage() {
       </section>
 
       {/* 04 — Post-lancement */}
-      <section id="post-launch" className="command-card p-4 sm:p-5" aria-labelledby="post-title">
+      <section id="post-launch" className="glass p-5 sm:p-6" aria-labelledby="post-title">
         <div className="pilot-section-head">
           <div>
             <p className="command-label">04 · Post-lancement</p>
-            <h2 id="post-title" className="mt-1 text-xl">Ce qui viendra après l&apos;ouverture</h2>
+            <h2 id="post-title" className="mt-1 font-display text-2xl">Ce qui viendra après l&apos;ouverture</h2>
           </div>
           <span className="command-pill">{board.counts.postLaunch} reportées</span>
         </div>
@@ -336,11 +335,11 @@ export default function PilotBoardPage() {
 
       {/* Requalification des anciennes échéances */}
       {board.requalify.length > 0 && (
-        <section id="requalify" className="command-card p-4 sm:p-5" aria-labelledby="requalify-title">
+        <section id="requalify" className="glass p-5 sm:p-6" aria-labelledby="requalify-title">
           <div className="pilot-section-head">
             <div>
               <p className="command-label">À requalifier · anciennes échéances</p>
-              <h2 id="requalify-title" className="mt-1 text-xl">{board.requalify.length} tâche{board.requalify.length > 1 ? "s" : ""} hors des priorités actives</h2>
+              <h2 id="requalify-title" className="mt-1 font-display text-2xl">{board.requalify.length} tâche{board.requalify.length > 1 ? "s" : ""} hors des priorités actives</h2>
             </div>
           </div>
           <p className="mt-2 text-xs text-[#66686d]">
@@ -390,11 +389,11 @@ export default function PilotBoardPage() {
         </section>
       )}
 
-      <section id="decisions" className="command-card p-5" aria-labelledby="decisions-title">
+      <section id="decisions" className="glass p-5 sm:p-6" aria-labelledby="decisions-title">
         <div className="pilot-section-head">
           <div>
             <p className="command-label">Studio Brain</p>
-            <h2 id="decisions-title" className="mt-1 text-xl">Décisions en attente</h2>
+            <h2 id="decisions-title" className="mt-1 font-display text-2xl">Décisions en attente</h2>
           </div>
           <span className="command-pill">{pendingDecisions.length}</span>
         </div>

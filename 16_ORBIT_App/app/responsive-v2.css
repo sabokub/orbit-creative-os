@@ -22,7 +22,7 @@ main > div { width: 100%; }
 
 @media (max-width: 1023px) {
   html, body { width: 100%; max-width: 100%; overflow-x: clip; }
-  body { background: #e5e4e1 !important; }
+  body { background: #f4f0e6 !important; }
   main {
     width: 100%;
     max-width: 100%;
