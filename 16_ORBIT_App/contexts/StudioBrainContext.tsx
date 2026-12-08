@@ -94,6 +94,9 @@ export function StudioBrainProvider({ children }: { children: ReactNode }) {
   const updateItemFn = useCallback(
     async (id: string, patch: UpdateItemPatch) => {
       const current = items.find((it) => it.id === id);
+      // Optimistic: reflect the change immediately (checkboxes, reordering);
+      // the refresh() below always restores the server truth, including on error.
+      setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
       try {
         await updateStudioItem(id, patch, current?.updatedAt);
       } catch (err) {

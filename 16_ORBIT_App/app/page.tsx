@@ -14,6 +14,7 @@ import ModePilotCard from "@/components/ModePilotCard";
 import { useWorkMode } from "@/contexts/WorkModeContext";
 import CriticalTaskCard from "@/components/CriticalTaskCard";
 import ImportanceMark from "@/components/ImportanceMark";
+import { buildPilotBoard } from "@/lib/pilotBoard";
 
 const PILOT_VIEWS = [
   { href: "/studio", title: "Studio", note: "Santé globale, charge et risques", icon: "home" as const, tint: "bg-[#eef7ff]" },
@@ -36,6 +37,7 @@ export default function Dashboard() {
   }, []);
 
   const scores = useMemo(() => scoreAll(items), [items]);
+  const board = useMemo(() => buildPilotBoard(items), [items]);
   const active = items.filter((it) => it.status !== "done" && it.status !== "archived");
   const openTasks = active.filter((it) => it.kind === "task");
   const blockedTasks = active.filter((it) => it.status === "blocked");
@@ -96,10 +98,25 @@ export default function Dashboard() {
             <span className="mt-6 inline-flex min-h-10 items-center rounded-lg bg-[#15161a] px-4 text-sm font-medium text-white group-hover:bg-[#33353a]">Ouvrir mon plan d&apos;exécution →</span>
           </Link>
           <article className="glass rounded-xl p-6 sm:p-8">
-            <p className="folio">Phase actuelle / 2026</p>
-            <h2 className="font-display mt-4 text-2xl">Activer. Tester. Vendre.</h2>
-            <p className="mt-4 text-sm leading-6 text-[#4c4e53]">Waitlist publiée. Les ventes et la conformité du parcours commercial doivent encore être vérifiées.</p>
-            <Link href="/launch" className="mt-6 inline-block text-sm font-medium underline underline-offset-4">Voir les points de validation</Link>
+            <p className="folio">Tableau de pilotage / maintenant</p>
+            <h2 className="font-display mt-4 text-2xl">Lancement {loaded ? `${board.launchProgress.percent} %` : ""}</h2>
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-[#4c4e53]">
+              {[
+                ["Lancement", board.counts.launch, "#launch"],
+                ["Terminées", board.counts.done, "#done"],
+                ["Dépendances", board.counts.dependencies, "#dependencies"],
+                ["Post-lancement", board.counts.postLaunch, "#post-launch"],
+              ].map(([label, count, anchor]) => (
+                <Link key={String(anchor)} href={`/launch${anchor}`} className="flex items-baseline justify-between gap-2 border-b border-black/10 py-1 hover:text-[#15161a]">
+                  <dt>{label}</dt>
+                  <dd className="font-medium tabular-nums text-[#15161a]">{loaded ? count : "–"}</dd>
+                </Link>
+              ))}
+            </dl>
+            {loaded && board.counts.requalify > 0 && (
+              <p className="mt-3 text-xs text-[#66686d]">{board.counts.requalify} ancienne(s) échéance(s) à requalifier.</p>
+            )}
+            <Link href="/launch" className="mt-5 inline-block text-sm font-medium underline underline-offset-4">Ouvrir le tableau de pilotage</Link>
           </article>
         </section>
       )}
@@ -109,7 +126,7 @@ export default function Dashboard() {
         <>
           <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-black">👋 Bonjour Sab</h1>
+              <h1 className="text-3xl">Bonjour Sab</h1>
               <p className="mt-1 text-sm text-black/50">Voici le plan le plus utile pour avancer aujourd&rsquo;hui.</p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -210,11 +227,11 @@ export default function Dashboard() {
               <p className="command-label">Projets</p>
               <p className="mt-2 text-4xl font-black">{projects.length}</p>
             </Link>
-            <Link href="/launch#tasks" className="rounded-[22px] border border-black/10 bg-[#f2f7e8] p-4">
+            <Link href="/launch#launch" className="rounded-[22px] border border-black/10 bg-[#f2f7e8] p-4">
               <p className="command-label">Tâches ouvertes</p>
               <p className="mt-2 text-4xl font-black">{openTasks.length}</p>
             </Link>
-            <Link href="/launch#content" className="rounded-[22px] border border-black/10 bg-[#fff8e5] p-4">
+            <Link href="/studio/content" className="rounded-[22px] border border-black/10 bg-[#fff8e5] p-4">
               <p className="command-label">Contenus ouverts</p>
               <p className="mt-2 text-4xl font-black">{active.filter((it) => it.kind === "content").length}</p>
             </Link>
@@ -277,7 +294,7 @@ export default function Dashboard() {
                   <p className="command-label">Contenus à créer</p>
                   <h2 className="mt-1 text-xl font-black">File éditoriale</h2>
                 </div>
-                <Link href="/launch#content" className="text-[10px] font-black uppercase">
+                <Link href="/studio/content" className="text-[10px] font-black uppercase">
                   Gérer →
                 </Link>
               </div>
@@ -286,7 +303,7 @@ export default function Dashboard() {
                   const priority = scores.get(item.id);
                   const tier = priority ? tierStyleForPriority(priority) : null;
                   return (
-                    <Link key={item.id} href="/launch#content" className="flex items-center justify-between gap-3 py-3">
+                    <Link key={item.id} href={`/studio/items/${encodeURIComponent(item.id)}`} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-black">{item.title}</p>
                         <p className="truncate text-[11px] text-black/45">{item.channel}</p>

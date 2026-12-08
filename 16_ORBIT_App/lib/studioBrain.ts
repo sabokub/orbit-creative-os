@@ -219,16 +219,21 @@ export async function updateItem(id: string, patch: UpdateItemPatch, ifMatch?: s
   if (statusChanged) {
     if (patch.status === "done" && !next.doneAt) next.doneAt = now;
     if (patch.status === "archived" && !next.archivedAt) next.archivedAt = now;
-    if (patch.status !== "done") next.doneAt = current.status === "done" ? current.doneAt : undefined;
+    // Reversible checkboxes: leaving "done" clears the completion stamp so a
+    // reopened task never keeps a stale doneAt (and re-checking stamps anew).
+    if (patch.status !== "done") next.doneAt = undefined;
     if (patch.status !== "archived") next.archivedAt = undefined;
   }
 
   await persistItem(redis, next);
 
   if (statusChanged) {
+    const reopened = current.status === "done" && next.status !== "done" && next.status !== "archived";
     await pushActivity(
       "status_changed",
-      `"${next.title}" est passé·e à "${statusLabel(next.status)}"`,
+      reopened
+        ? `"${next.title}" a été décoché·e et rouvert·e`
+        : `"${next.title}" est passé·e à "${statusLabel(next.status)}"`,
       next.id
     );
   }

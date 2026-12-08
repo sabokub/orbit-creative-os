@@ -8,6 +8,7 @@ import WorkModeSelector from "./WorkModeSelector";
 import { useWorkMode } from "@/contexts/WorkModeContext";
 
 const PILOT_ITEMS: Array<{ href: string; label: string; icon: CommandIconName }> = [
+  { href: "/launch", label: "Tableau de pilotage", icon: "check" },
   { href: "/execution", label: "Exécution SMART", icon: "target" },
   { href: "/studio", label: "Studio Pulse", icon: "home" },
   { href: "/dependencies", label: "Dépendances", icon: "link" },

@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { useStudioBrain } from "@/contexts/StudioBrainContext";
-import { STUDIO_LAUNCH_CUTOFF } from "@/lib/types";
+import Link from "next/link";
+import { isStaleDeadline } from "@/lib/pilotBoard";
 
 const STATUS_LABEL: Record<string, string> = {
   backlog: "À faire",
@@ -17,24 +18,22 @@ export default function TimelinePage() {
   const { items, loaded, error } = useStudioBrain();
   const active = items.filter((it) => it.status !== "archived");
 
-  // Surface any dueDate that violates the studio's one hard rule instead of
-  // silently clamping it — Studio Brain's own validateDueDate() already
-  // rejects this on write, so any violation seen here can only come from
-  // data written before that guard existed (e.g. a migrated legacy record).
-  const invalid = active.filter((it) => it.dueDate && it.dueDate > STUDIO_LAUNCH_CUTOFF);
-
+  // Dates are shown as stored: the September 2026 cutoff is historical and
+  // no longer clamps anything. Deadlines more than 14 days past are flagged
+  // for requalification on the pilot board instead of posing as priorities.
   const events = useMemo(() => {
-    const safeDate = (date?: string) => (date && date <= STUDIO_LAUNCH_CUTOFF ? date : STUDIO_LAUNCH_CUTOFF);
     return active
       .map((item) => ({
         id: item.id,
-        date: safeDate(item.dueDate),
+        date: item.dueDate ?? "",
         title: item.title,
         meta: `${item.kind === "task" ? "Tâche" : "Contenu"} · ${STATUS_LABEL[item.status]}`,
         hasDate: Boolean(item.dueDate),
+        stale: item.status !== "done" && isStaleDeadline(item),
       }))
       .sort((a, b) => a.date.localeCompare(b.date));
   }, [active]);
+  const staleCount = events.filter((e) => e.stale).length;
 
   const dated = events.filter((e) => e.hasDate);
   const undated = events.filter((e) => !e.hasDate);
@@ -52,19 +51,22 @@ export default function TimelinePage() {
   return (
     <div className="space-y-4 pb-36 lg:pb-8">
       <header>
-        <p className="command-label">Roadmap avant lancement</p>
-        <h1 className="mt-2 text-3xl font-black sm:text-4xl">Timeline du studio</h1>
-        <p className="mt-1 text-sm text-black/48">
-          Tout le travail opérationnel se termine au plus tard le 31 août. Le 1er septembre reste réservé au lancement.
+        <p className="command-label">Échéances du studio</p>
+        <h1 className="mt-2 text-3xl sm:text-4xl">Timeline</h1>
+        <p className="mt-1 text-sm text-[#4c4e53]">
+          Les dates telles qu&apos;elles sont enregistrées. Aucune date de lancement public n&apos;est fixée tant que le parcours n&apos;est pas validé.
         </p>
       </header>
 
-      {error && <div className="rounded-[20px] border border-red-300 bg-red-50 p-4 text-sm font-bold text-red-800">{error}</div>}
+      {error && <div className="rounded-[12px] border border-red-300 bg-red-50 p-4 text-sm font-medium text-red-800">{error}</div>}
 
-      {invalid.length > 0 && (
-        <div className="rounded-[20px] border border-red-300 bg-red-50 p-4 text-sm font-bold text-red-800">
-          {invalid.length} élément(s) ont une échéance après le {STUDIO_LAUNCH_CUTOFF} — à corriger : {invalid.map((it) => it.title).join(", ")}.
-        </div>
+      {staleCount > 0 && (
+        <Link href="/launch#requalify" className="pilot-alert">
+          <span>
+            <strong>{staleCount}</strong> échéance{staleCount > 1 ? "s" : ""} dépassée{staleCount > 1 ? "s" : ""} de plus de 14 jours, à requalifier.
+          </span>
+          <span className="font-medium underline underline-offset-4">Ouvrir le tableau de pilotage →</span>
+        </Link>
       )}
 
       <section className="command-card p-5">
@@ -82,7 +84,10 @@ export default function TimelinePage() {
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="text-sm font-black">{event.title}</p>
-                          <p className="mt-1 text-[10px] uppercase tracking-[0.08em] text-black/40">{event.meta}</p>
+                          <p className="mt-1 text-[10px] uppercase tracking-[0.08em] text-black/40">
+                            {event.meta}
+                            {event.stale && " · à requalifier"}
+                          </p>
                         </div>
                         <span className="rounded-full bg-[#eef7ff] px-2.5 py-1 text-[9px] font-black">
                           {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(`${event.date}T12:00:00`))}
