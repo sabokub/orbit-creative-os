@@ -18,6 +18,7 @@ export default function LaunchPage() {
 
   const launchItems = items.filter((it) => it.launchCritical && it.status !== "archived");
   const allOpenTasks = bySortOrder(launchItems.filter((it) => it.kind === "task" && it.status !== "done"));
+  const completedTasks = bySortOrder(launchItems.filter((it) => it.kind === "task" && it.status === "done"));
   const isHistorical = (item: StudioItem) => (daysUntil(item.dueDate) ?? 0) < -14;
   const historicalTasks = allOpenTasks.filter(isHistorical);
   const tasks = allOpenTasks.filter((item) => !isHistorical(item));
@@ -144,6 +145,30 @@ export default function LaunchPage() {
           )}
         </div>
       </section>
+
+      {loaded && completedTasks.length > 0 && (
+        <section id="completed" className="command-card scroll-mt-24 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="command-label">Checklist de lancement</p>
+              <h2 className="mt-1 text-xl font-black">Points déjà cochés</h2>
+            </div>
+            <span className="command-pill bg-[#e7f2dc]">{completedTasks.length} validés</span>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {completedTasks.map((item) => (
+              <Link
+                key={item.id}
+                href={"/studio/items/" + encodeURIComponent(item.id)}
+                className="flex min-h-12 items-center gap-3 rounded-[14px] border border-black/10 bg-white/80 px-4 py-3 text-sm font-medium hover:bg-white"
+              >
+                <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#dcecc7] font-black text-[#34521c]">✓</span>
+                <span>{item.title}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {historicalTasks.length > 0 && (
         <section className="rounded-[24px] border border-[#e5c88f] bg-[#fff8e5] p-5">
