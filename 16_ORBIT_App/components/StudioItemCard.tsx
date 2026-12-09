@@ -5,6 +5,7 @@ import { formatShortDate } from "@/lib/format";
 import { tierStyleForPriority } from "@/lib/importanceColor";
 import PriorityBadge from "./PriorityBadge";
 import CommandIcon from "./CommandIcon";
+import TaskCheckbox from "./TaskCheckbox";
 
 const STATUS_LABELS: Record<ItemStatus, string> = {
   backlog: "À faire",
@@ -23,32 +24,43 @@ export default function StudioItemCard({
   dependencyTitles,
   onStatusChange,
   onArchive,
+  onToggleDone,
   readOnly,
+  children,
 }: {
   item: StudioItem;
   priority: PriorityResult;
   dependencyTitles: string[];
   onStatusChange?: (id: string, status: ItemStatus) => void;
   onArchive?: (id: string) => void;
+  /** When provided, renders a reversible "terminé" checkbox before the title. */
+  onToggleDone?: (item: StudioItem) => Promise<unknown> | void;
   readOnly?: boolean;
+  /** Optional extra actions rendered under the card (requalification, phase…). */
+  children?: React.ReactNode;
 }) {
   const tier = tierStyleForPriority(priority);
   return (
-    <article className={`rounded-[20px] border border-black/8 ${tier.cardBorder} ${tier.cardTint} bg-[#fffdf8] p-4`}>
+    <article className={`rounded-[14px] border border-black/10 ${tier.cardBorder} bg-[#faf8f2]/70 p-4`}>
       <div className="flex items-start justify-between gap-3">
+        {onToggleDone && !readOnly && (
+          <div className="pt-0.5">
+            <TaskCheckbox checked={item.status === "done"} label={item.title} onToggle={() => onToggleDone(item)} />
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full border border-black/8 bg-white px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] text-black/50">
+            <span className="folio rounded-full border border-black/10 px-2 py-0.5 !text-[10px]">
               {item.channel || item.category}
             </span>
             {item.launchCritical && (
-              <span className="rounded-full border border-[#d87979]/30 bg-[#ffdada]/70 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] text-[#7b2525]">
+              <span className="folio rounded-full border border-[#171715] px-2 py-0.5 !text-[10px] !text-[#171715]">
                 Lancement
               </span>
             )}
           </div>
-          <p className="mt-1.5 text-[13px] font-black leading-tight">{item.title}</p>
-          {item.description && <p className="mt-1 text-[11px] font-medium leading-snug text-black/50">{item.description}</p>}
+          <p className={`mt-1.5 text-[15px] font-semibold leading-snug ${item.status === "done" ? "text-black/45 line-through decoration-black/25" : ""}`}>{item.title}</p>
+          {item.description && <p className="mt-1 text-sm leading-snug text-[#4c4e53]">{item.description}</p>}
         </div>
         <PriorityBadge result={priority} />
       </div>
@@ -65,7 +77,7 @@ export default function StudioItemCard({
       )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-black/6 pt-3">
-        <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.08em] text-black/40">
+        <div className="folio flex items-center gap-2">
           <CommandIcon name="clock" className="h-3.5 w-3.5" />
           {formatShortDate(item.dueDate)} · {item.estimateMinutes} min
         </div>
@@ -99,6 +111,7 @@ export default function StudioItemCard({
           </div>
         )}
       </div>
+      {children}
     </article>
   );
 }

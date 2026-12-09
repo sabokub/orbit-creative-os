@@ -6,8 +6,11 @@ import { useStudioBrain } from "@/contexts/StudioBrainContext";
 
 const actions = [
   { label: "Créer un projet", href: "/projects/new", keywords: "nouveau projet client" },
-  { label: "Gérer les tâches", href: "/launch#tasks", keywords: "tâches aujourd'hui priorités" },
-  { label: "Gérer les contenus", href: "/launch#content", keywords: "contenu calendrier reel instagram" },
+  { label: "Tableau de pilotage", href: "/launch", keywords: "pilotage priorités lancement tâches cocher" },
+  { label: "Tâches de lancement", href: "/launch#launch", keywords: "tâches lancement critiques priorités" },
+  { label: "Tâches terminées", href: "/launch#done", keywords: "terminé coché décocher rouvrir" },
+  { label: "Travaux post-lancement", href: "/launch#post-launch", keywords: "après lancement reporté plus tard" },
+  { label: "Requalifier les anciennes échéances", href: "/launch#requalify", keywords: "dates retard échéances anciennes" },
   { label: "Banque de contenu", href: "/studio/content", keywords: "contenu banque catalogue" },
   { label: "Voir les dépendances", href: "/dependencies", keywords: "graphe blocages liens priorité" },
   { label: "Ouvrir la timeline", href: "/timeline", keywords: "roadmap dates historique" },

@@ -43,7 +43,7 @@ vi.mock("@upstash/redis", () => {
 
 beforeEach(() => {
   (globalThis as unknown as { __mockRedisStore?: Map<string, unknown> }).__mockRedisStore = new Map();
-  process.env.UPSTASH_REDIS_REST_URL = "mock://localhost";
+  process.env.UPSTASH_REDIS_REST_URL = "https://mock.upstash.test";
   process.env.UPSTASH_REDIS_REST_TOKEN = "mock-token";
   vi.resetModules();
 });

@@ -20,7 +20,10 @@ export default function DependenciesPage() {
   const { items, loaded, error } = useStudioBrain();
   const active = useMemo(() => items.filter((it) => it.status !== "archived"), [items]);
   const scores = useMemo(() => scoreAll(active), [active]);
-  const withEdges = useMemo(() => active.filter((it) => it.dependsOn.length > 0), [active]);
+  const withEdges = useMemo(() => {
+    const liveIds = new Set(active.map((it) => it.id));
+    return active.filter((it) => it.dependsOn.some((id) => liveIds.has(id)));
+  }, [active]);
   const ranked = useMemo(
     () => sortByPriority(active.filter((it) => it.status !== "done"), scores),
     [active, scores]
@@ -51,6 +54,7 @@ export default function DependenciesPage() {
           <div className="mt-5 space-y-3">
             {loaded &&
               withEdges.map((item) => {
+                // Archived (absent from byId) or missing dependencies are obsolete links, not blockers.
                 const blockers = item.dependsOn.map((id) => byId.get(id)).filter((b): b is NonNullable<typeof b> => Boolean(b));
                 const stillBlocked = blockers.some((b) => b.status !== "done");
                 return (

@@ -8,6 +8,7 @@ import WorkModeSelector from "./WorkModeSelector";
 import { useWorkMode } from "@/contexts/WorkModeContext";
 
 const PILOT_ITEMS: Array<{ href: string; label: string; icon: CommandIconName }> = [
+  { href: "/launch", label: "Tableau de pilotage", icon: "check" },
   { href: "/execution", label: "Exécution SMART", icon: "target" },
   { href: "/studio", label: "Studio Pulse", icon: "home" },
   { href: "/dependencies", label: "Dépendances", icon: "link" },
@@ -19,9 +20,12 @@ const PILOT_ITEMS: Array<{ href: string; label: string; icon: CommandIconName }>
 
 function BrandLogo() {
   return (
-    <span className="flex items-baseline gap-2 whitespace-nowrap" aria-label="24March Studio Orbit">
-      <span className="font-display text-[19px] font-semibold leading-none tracking-[-0.03em] text-[#15161a]">24March</span>
-      <span className="folio">Studio</span>
+    <span className="flex items-center gap-2.5 whitespace-nowrap" aria-label="24March Studio · Orbit">
+      <span className="studio-brand-logo">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/site-wordmark.svg" width={1083} height={446} alt="" />
+      </span>
+      <span className="folio">Orbit</span>
     </span>
   );
 }
@@ -42,7 +46,7 @@ export default function NavBar() {
           <Link key={item.href + "-" + index} href={item.href} onClick={() => setMobileOpen(false)}
             aria-current={isActive(item.href) ? "page" : undefined}
             className={"nav-link flex items-center gap-2.5 px-3 py-2 text-sm transition-colors " +
-              (isActive(item.href) ? "font-medium text-[#15161a]" : "text-[#4c4e53]")}>
+              ""}>
             <CommandIcon name={item.icon as CommandIconName} strokeWidth={1.5} className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
             {isActive(item.href) && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#15161a]" />}
@@ -56,7 +60,7 @@ export default function NavBar() {
             <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={"nav-link flex items-center gap-2.5 px-3 py-2 text-sm transition-colors " +
-                (isActive(item.href) ? "font-medium text-[#15161a]" : "text-[#4c4e53]")}>
+                ""}>
               <CommandIcon name={item.icon} strokeWidth={1.5} className="h-4 w-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {isActive(item.href) && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#15161a]" />}
@@ -72,7 +76,7 @@ export default function NavBar() {
       <p className="folio">Orbit · Creative OS</p>
       <p className="mt-1 text-xs leading-5 text-[#66686d]">Direction artistique, création et exécution 24March.</p>
       <Link href="/projects/new" onClick={() => setMobileOpen(false)}
-        className="mt-4 inline-flex min-h-9 items-center gap-2 rounded-md bg-[#15161a] px-3 text-xs font-medium text-white hover:bg-[#33353a]">
+        className="command-button mt-4">
         <CommandIcon name="plus" className="h-3.5 w-3.5" strokeWidth={1.5} />
         Nouveau projet
       </Link>

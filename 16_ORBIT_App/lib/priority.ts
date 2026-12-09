@@ -91,13 +91,17 @@ export function countBlockedBy(itemId: string, allItems: StudioItem[]): number {
   ).length;
 }
 
-/** True when at least one dependency of `item` is not yet done. */
+/**
+ * True when at least one *real* dependency of `item` is not yet done.
+ * Missing or archived dependencies are obsolete links, never blockers:
+ * archiving a task must not freeze everything that once depended on it.
+ */
 export function isBlocked(item: StudioItem, allItems: StudioItem[]): boolean {
   if (item.dependsOn.length === 0) return false;
   const byId = new Map(allItems.map((it) => [it.id, it]));
   return item.dependsOn.some((depId) => {
     const dep = byId.get(depId);
-    return dep ? dep.status !== "done" : false;
+    return dep ? dep.status !== "done" && dep.status !== "archived" : false;
   });
 }
 

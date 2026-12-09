@@ -13,7 +13,7 @@ const RAW: Record<WorkMode, WorkModeConfig> = {
     icon: "launch",
     navigationItems: [
       { href: "/", label: "Home", icon: "home" },
-      { href: "/launch", label: "Launch", icon: "launch" },
+      { href: "/launch", label: "Pilotage", icon: "launch" },
       { href: "/projects", label: "Projects", icon: "projects" },
       { href: "/dependencies", label: "Dependencies", icon: "projects" },
       { href: "/timeline", label: "Timeline", icon: "launch" },
