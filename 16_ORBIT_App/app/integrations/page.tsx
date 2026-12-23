@@ -120,9 +120,9 @@ export default function IntegrationsPage() {
         <p className="command-label">Prochaine étape</p>
         <h2 className="mt-1 text-xl font-black">Brancher Drive et Calendar</h2>
         <p className="mt-2 max-w-3xl text-sm text-black/50">
-          GitHub est lu directement (dernier commit du dépôt) et Vercel est synchronisé dès qu&rsquo;un jeton serveur existe (déploiements réels,
-          et une décision est ouverte automatiquement si le dernier déploiement n&rsquo;est pas prêt). Drive et Calendar nécessitent encore leur
-          autorisation Google avant de pouvoir influencer automatiquement le Studio Brain.
+          Drive et Calendar passent par un compte de service Google, en lecture seule. Il ne voit que le dossier Drive et le calendrier
+          partagés avec son adresse. Variables Vercel : GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY,
+          ORBIT_DRIVE_FOLDER_ID et ORBIT_CALENDAR_ID. Tant qu&rsquo;elles manquent, le statut reste &laquo;&nbsp;non connecté&nbsp;&raquo;.
         </p>
       </section>
     </div>

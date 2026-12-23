@@ -15,6 +15,7 @@ import {
 } from "./types";
 import { SEED_CONTENT, SEED_TASKS, SeedSpec } from "./seedData";
 import { countBlockedBy, isBlocked } from "./priority";
+import { syncCalendar, syncDrive } from "./googleIntegrations";
 
 /* ------------------------------------------------------------------------ *
  * Redis keys. Everything lives under the same "orbit-hub" namespace already
@@ -428,7 +429,9 @@ export async function listIntegrations(): Promise<IntegrationSyncState[]> {
  *    injects VERCEL/VERCEL_URL for its own deployments). A deployment stuck
  *    in a non-READY state raises a pending Decision so it surfaces in the
  *    decision inbox instead of being silently missed.
- *  - drive/calendar: no credentials wired yet, reported honestly as such.
+ *  - drive/calendar: a Google service account reads the shared Drive folder
+ *    and calendar (lib/googleIntegrations.ts); not_connected while the env
+ *    vars are missing, error with the reason when Google refuses.
  */
 export async function runIntegrationSync(id: IntegrationId): Promise<IntegrationSyncState> {
   const redis = client();
@@ -449,8 +452,17 @@ export async function runIntegrationSync(id: IntegrationId): Promise<Integration
       state = await syncVercel(now);
       break;
     }
+    case "drive": {
+      state = await syncDrive(now);
+      break;
+    }
+    case "calendar": {
+      state = await syncCalendar(now);
+      break;
+    }
     default: {
-      state = { ...DEFAULT_INTEGRATIONS[id], status: "not_connected", detail: "Intégration pas encore branchée" };
+      const unknown: never = id;
+      throw new Error(`Intégration inconnue : ${String(unknown)}`);
     }
   }
 
